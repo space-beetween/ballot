@@ -1,0 +1,11 @@
+camera_index: 0
+ballots_directory: "ballots"
+min_square_area: 300
+max_square_area: 800
+aspect_ratio_threshold: 0.15
+min_distance: 3
+fill_threshold: 5.0
+width: 1980
+height: 1080
+preview_width: 800
+preview_height: 640
