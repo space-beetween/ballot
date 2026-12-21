@@ -1,10 +1,8 @@
 from pathlib import Path
 
-
-from ballot.exporter import BallotExporter
 from ballot.config import Config
+from ballot.exporter import BallotExporter
 from ballot.ui import BallotScanner, BallotViewer, show_dialog
-
 
 _conf = Config()
 

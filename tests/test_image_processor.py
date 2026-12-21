@@ -1,6 +1,6 @@
-import pytest
 import cv2
 import numpy as np
+import pytest
 
 from ballot.image_processor import ImageProcessor
 

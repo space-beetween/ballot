@@ -5,7 +5,6 @@ from imutils.perspective import four_point_transform
 from ballot.config import Config
 from ballot.models import Square
 
-
 _conf = Config()
 
 
@@ -37,9 +36,13 @@ class ImageProcessor:
         )
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         blur = cv2.GaussianBlur(gray, (5, 5), 0)
-        _, threshold = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        _, threshold = cv2.threshold(
+            blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU
+        )
 
-        contours, _ = cv2.findContours(threshold, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+        contours, _ = cv2.findContours(
+            threshold, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE
+        )
         contours = sorted(contours, key=cv2.contourArea, reverse=True)
 
         max_area = 0
@@ -50,7 +53,9 @@ class ImageProcessor:
                 approx = cv2.approxPolyDP(contour, 0.015 * peri, True)
                 if area > max_area and len(approx) >= 4:
                     x, y, w, h = cv2.boundingRect(contours[0])
-                    document_contour = np.array([[x, y], [x + w, y], [x + w, y + h], [x, y + h]])
+                    document_contour = np.array(
+                        [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+                    )
                     max_area = area
         return document_contour
 
@@ -104,7 +109,9 @@ class ImageProcessor:
         return mean, std_dev
 
     @staticmethod
-    def shrink_rect(x, y, w, h, shrink_factor=0.5) -> tuple[int, int, int, int]:
+    def shrink_rect(
+        x, y, w, h, shrink_factor=0.5
+    ) -> tuple[int, int, int, int]:
         """
         Сжимает область прямоугольника относительно центра
         на основе коэффициента `shrink_factor`
@@ -130,8 +137,8 @@ class ImageProcessor:
     @staticmethod
     def is_close(rect1, rect2, min_distance):
         """
-        Проверяет, находятся ли центры двух квадратов на расстоянии меньше минимального.
-        Используется для исключения дубликатов.
+        Проверяет, находятся ли центры двух квадратов на расстоянии
+        меньше минимального. Используется для исключения дубликатов.
         """
 
         # центр первого квадрата
@@ -198,12 +205,19 @@ class ImageProcessor:
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         blurred = cv2.GaussianBlur(gray, (5, 5), 0)
         thresh = cv2.adaptiveThreshold(
-            blurred, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 3, 2
+            blurred,
+            255,
+            cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv2.THRESH_BINARY,
+            3,
+            2,
         )
         kernel = np.ones((2, 2), np.uint8)
         closed = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel)
 
-        contours, _ = cv2.findContours(closed, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+        contours, _ = cv2.findContours(
+            closed, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE
+        )
 
         squares = []
         for contour in contours:
@@ -217,18 +231,27 @@ class ImageProcessor:
                     x, y, w, h = cv2.boundingRect(approx)
                     aspect_ratio = w / float(h)
                     aspect_threshold = _conf.aspect_ratio_threshold
-                    if (w > 10 and h > 10 and abs(aspect_ratio - 1) < aspect_threshold):
+                    if (
+                        w > 10
+                        and h > 10
+                        and abs(aspect_ratio - 1) < aspect_threshold
+                    ):
                         squares.append(((x, y, w, h), contour))
 
         filtered_squares = []
         for i, (rect1, contour1) in enumerate(squares):
             keep = True
             for j, (rect2, contour2) in enumerate(squares):
-                is_close = ImageProcessor.is_close(rect1, rect2, _conf.min_distance)
-                if i != j and is_close:
-                    if cv2.contourArea(contour2) > cv2.contourArea(contour1):
-                        keep = False
-                        break
+                is_close = ImageProcessor.is_close(
+                    rect1, rect2, _conf.min_distance
+                )
+                if (
+                    i != j
+                    and is_close
+                    and cv2.contourArea(contour2) > cv2.contourArea(contour1)
+                ):
+                    keep = False
+                    break
             if keep:
                 filtered_squares.append((rect1, contour1))
 
@@ -238,7 +261,9 @@ class ImageProcessor:
             d_x, d_y, d_w, d_h = ImageProcessor.shrink_rect(x, y, w, h)
             detected_square = thresh[d_y:d_y + d_h, d_x:d_x + d_w]
 
-            if ImageProcessor.is_square_filled(detected_square, _conf.fill_threshold):
+            if ImageProcessor.is_square_filled(
+                detected_square, _conf.fill_threshold
+            ):
                 squares_data.append(Square(rect, True))
             else:
                 squares_data.append(Square(rect, False))

@@ -1,6 +1,7 @@
 import pygame
 
 from ballot.models import Ballot, Square
+
 from .base_app import PygameBaseApp
 from .components.button import Button
 from .components.colors import Colors

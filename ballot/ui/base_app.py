@@ -36,7 +36,9 @@ class PygameBaseApp:
 
         pygame.display.set_caption(title)
 
-        self.screen = pygame.display.set_mode((self.screen_width, self.screen_height))
+        self.screen = pygame.display.set_mode(
+            (self.screen_width, self.screen_height)
+        )
 
         self._buttons: dict[str, Button] = {}
         self._clock = pygame.time.Clock()

@@ -1,6 +1,4 @@
-import itertools
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import numpy as np
 
@@ -9,7 +7,7 @@ import numpy as np
 class Ballot:
     code: str = ""
     photos: list[np.ndarray] = field(default_factory=list)
-    squares: list[list["Square"]] = field(default_factory=list)
+    squares: list[list[Square]] = field(default_factory=list)
 
     def __len__(self) -> int:
         return len(self.photos)

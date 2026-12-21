@@ -3,8 +3,9 @@ import time
 import cv2
 
 from ballot.config import Config
-from ballot.models import Ballot
 from ballot.image_processor import ImageProcessor
+from ballot.models import Ballot
+
 from .components.keys import Keys
 
 _conf = Config()
@@ -60,7 +61,10 @@ class BallotScanner:
         while self._is_scanning:
             self._current_frame = self._camera.read()
 
-            preview = cv2.resize(self._current_frame, (_conf.preview_width, _conf.preview_height))
+            preview = cv2.resize(
+                self._current_frame,
+                (_conf.preview_width, _conf.preview_height),
+            )
             cv2.imshow(ballot_code, preview)
 
             pressed_key = cv2.waitKeyEx(1)

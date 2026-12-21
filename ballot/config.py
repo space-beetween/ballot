@@ -3,8 +3,8 @@ from pathlib import Path
 
 import yaml
 
+from ballot.core.exceptions import ConfigLoadError, EmptyConfigError
 from ballot.core.metaclasses import SingletonMeta
-from ballot.core.exceptions import EmptyConfigError, ConfigLoadError
 
 
 class Config(metaclass=SingletonMeta):
@@ -12,7 +12,7 @@ class Config(metaclass=SingletonMeta):
         self.__dict__.update(kwds)
 
     @classmethod
-    def from_path(cls, path: Path) -> "Config":
+    def from_path(cls, path: Path) -> Config:
         data = yaml.load(path.read_text("utf-8"), yaml.FullLoader)
         if data is None:
             raise EmptyConfigError
